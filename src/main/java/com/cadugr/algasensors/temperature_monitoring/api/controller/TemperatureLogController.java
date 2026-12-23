@@ -4,9 +4,11 @@ import com.cadugr.algasensors.temperature_monitoring.api.model.TemperatureLogOut
 import com.cadugr.algasensors.temperature_monitoring.domain.model.SensorId;
 import com.cadugr.algasensors.temperature_monitoring.domain.model.TemperatureLog;
 import com.cadugr.algasensors.temperature_monitoring.domain.repository.TemperatureLogRepository;
+import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,8 +23,9 @@ public class TemperatureLogController {
     private final TemperatureLogRepository temperatureLogRepository;
 
     @GetMapping
-    public Page<TemperatureLogOutput> search(@PathVariable String sensorId,
-                                             @PageableDefault Pageable pageable) {
+    public Page<TemperatureLogOutput> search(@PathVariable TSID sensorId,
+                                             @PageableDefault(sort = "registeredAt", direction = Sort.Direction.DESC)
+                                             Pageable pageable) {
         Page<TemperatureLog> temperatureLogs = temperatureLogRepository
                 .findAllBySensorId(new SensorId(sensorId), pageable);
 

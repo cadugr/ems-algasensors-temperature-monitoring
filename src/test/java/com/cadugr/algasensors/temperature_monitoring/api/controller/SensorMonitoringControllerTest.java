@@ -85,6 +85,17 @@ class SensorMonitoringControllerTest {
     }
 
     @Test
+    void shouldRejectEnablingWhenMonitoringIsAlreadyEnabled() throws Exception {
+        saveMonitoring(true);
+
+        mockMvc.perform(put(ENABLE_URL, SENSOR_ID))
+                .andExpect(status().isUnprocessableEntity());
+
+        assertThat(findMonitoring().getEnabled()).isTrue();
+        assertLastReadingIsKept();
+    }
+
+    @Test
     void shouldDisableMonitoringKeepingLastReading() throws Exception {
         saveMonitoring(true);
 

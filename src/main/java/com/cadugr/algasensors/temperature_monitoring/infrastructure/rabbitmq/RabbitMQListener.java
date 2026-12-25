@@ -1,6 +1,7 @@
 package com.cadugr.algasensors.temperature_monitoring.infrastructure.rabbitmq;
 
 import com.cadugr.algasensors.temperature_monitoring.api.model.TemperatureLogData;
+import com.cadugr.algasensors.temperature_monitoring.domain.service.TemperatureMonitoringService;
 import io.hypersistence.tsid.TSID;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
@@ -18,17 +19,12 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class RabbitMQListener {
 
-    @RabbitListener(queues = RabbitMQConfig.QUEUE)
-    @SneakyThrows
-    public void handle(@Payload TemperatureLogData temperatureLogData,
-                       @Headers Map<String, Object> headers
-                        ) {
-        TSID sensorId = temperatureLogData.getSensorId();
-        Double temperature = temperatureLogData.getValue();
-        log.info("Temperature updated: SensorId {} Temp {}", sensorId, temperature);
-        log.info("Headers: {}", headers);
+    private final TemperatureMonitoringService temperatureMonitoringService;
 
-        Thread.sleep(Duration.ofSeconds(5));
+    @RabbitListener(queues = RabbitMQConfig.QUEUE)
+    //@SneakyThrows
+    public void handle(@Payload TemperatureLogData temperatureLogData) {
+        temperatureMonitoringService.processTemperatureReading(temperatureLogData);
     }
 
 }

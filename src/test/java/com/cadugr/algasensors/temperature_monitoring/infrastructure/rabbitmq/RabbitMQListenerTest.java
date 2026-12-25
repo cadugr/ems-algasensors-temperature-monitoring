@@ -1,6 +1,7 @@
 package com.cadugr.algasensors.temperature_monitoring.infrastructure.rabbitmq;
 
 import com.cadugr.algasensors.temperature_monitoring.api.model.TemperatureLogData;
+import com.cadugr.algasensors.temperature_monitoring.domain.service.TemperatureMonitoringService;
 import com.rabbitmq.client.Channel;
 import io.hypersistence.tsid.TSID;
 import org.junit.jupiter.api.Test;
@@ -14,16 +15,12 @@ import org.springframework.amqp.rabbit.listener.api.ChannelAwareMessageListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
@@ -37,14 +34,11 @@ class RabbitMQListenerTest {
     @Autowired
     private RabbitListenerEndpointRegistry registry;
 
-    @MockitoSpyBean
-    private RabbitMQListener rabbitMQListener;
+    @MockitoBean
+    private TemperatureMonitoringService temperatureMonitoringService;
 
     @Test
-    @SuppressWarnings("unchecked")
-    void shouldConsumeTemperatureMessageFromQueue() throws Exception {
-        doNothing().when(rabbitMQListener).handle(any(), any());
-
+    void shouldProcessTemperatureMessageFromQueue() throws Exception {
         // Mesmo formato publicado pelo temperature-processing, incluindo o __TypeId__ de uma classe que não existe aqui
         Message message = MessageBuilder.withBody("""
                         {
@@ -62,14 +56,12 @@ class RabbitMQListenerTest {
         deliver(message);
 
         ArgumentCaptor<TemperatureLogData> data = ArgumentCaptor.forClass(TemperatureLogData.class);
-        ArgumentCaptor<Map<String, Object>> headers = ArgumentCaptor.forClass(Map.class);
-        verify(rabbitMQListener).handle(data.capture(), headers.capture());
+        verify(temperatureMonitoringService).processTemperatureReading(data.capture());
 
         assertThat(data.getValue().getId()).isEqualTo(UUID.fromString("0193f000-0000-7000-8000-000000000001"));
         assertThat(data.getValue().getSensorId()).isEqualTo(TSID.from(SENSOR_ID));
         assertThat(data.getValue().getRegisteredAt()).isEqualTo(OffsetDateTime.parse("2026-01-15T10:30:00Z"));
         assertThat(data.getValue().getValue()).isEqualTo(23.5);
-        assertThat(headers.getValue()).containsEntry("sensorId", SENSOR_ID);
     }
 
     private void deliver(Message message) throws Exception {

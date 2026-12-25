@@ -1,0 +1,65 @@
+package com.cadugr.algasensors.temperature_monitoring.infrastructure.rabbitmq;
+
+import com.rabbitmq.client.AMQP;
+import com.rabbitmq.client.Channel;
+import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.connection.Connection;
+import org.springframework.amqp.rabbit.connection.ConnectionFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+import java.io.IOException;
+import java.util.Map;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@SpringJUnitConfig
+class RabbitMQConfigTest {
+
+    private static final String QUEUE = "temperature-monitoring.process-temperature.v1.q";
+    private static final String EXCHANGE = "temperature-processing.temperature-received.v1.e";
+
+    @Autowired
+    private Channel channel;
+
+    @Test
+    void shouldDeclareDurableQueueOnStartup() throws Exception {
+        verify(channel).queueDeclare(QUEUE, true, false, false, Map.of());
+    }
+
+    @Test
+    void shouldBindQueueToTemperatureReceivedExchangeOnStartup() throws Exception {
+        verify(channel).queueBind(QUEUE, EXCHANGE, "", Map.of());
+    }
+
+    @Configuration
+    @Import({RabbitMQConfig.class, RabbitMQInitializer.class})
+    static class TestConfig {
+
+        @Bean
+        Channel channel() throws IOException {
+            Channel channel = mock(Channel.class);
+            when(channel.queueDeclare(anyString(), anyBoolean(), anyBoolean(), anyBoolean(), any()))
+                    .thenReturn(mock(AMQP.Queue.DeclareOk.class));
+            return channel;
+        }
+
+        @Bean
+        ConnectionFactory connectionFactory(Channel channel) {
+            Connection connection = mock(Connection.class);
+            when(connection.createChannel(anyBoolean())).thenReturn(channel);
+
+            ConnectionFactory connectionFactory = mock(ConnectionFactory.class);
+            when(connectionFactory.createConnection()).thenReturn(connection);
+            return connectionFactory;
+        }
+    }
+}

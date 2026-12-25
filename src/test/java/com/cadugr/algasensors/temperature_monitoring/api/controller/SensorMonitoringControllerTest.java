@@ -5,9 +5,11 @@ import com.cadugr.algasensors.temperature_monitoring.domain.model.SensorMonitori
 import com.cadugr.algasensors.temperature_monitoring.domain.repository.SensorMonitoringRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.OffsetDateTime;
@@ -23,6 +25,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:sensor-monitoring-test;CASE_INSENSITIVE_IDENTIFIERS=TRUE")
 @AutoConfigureMockMvc
+@MockitoBean(types = RabbitAdmin.class)
 class SensorMonitoringControllerTest {
 
     private static final String MONITORING_URL = "/api/sensors/{sensorId}/monitoring";

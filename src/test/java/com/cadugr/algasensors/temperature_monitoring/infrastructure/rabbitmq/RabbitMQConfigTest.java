@@ -1,11 +1,14 @@
 package com.cadugr.algasensors.temperature_monitoring.infrastructure.rabbitmq;
 
+import com.cadugr.algasensors.temperature_monitoring.api.config.jackson.TSIDJacksonConfig;
 import com.rabbitmq.client.AMQP;
 import com.rabbitmq.client.Channel;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.rabbit.connection.Connection;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
+import org.springframework.boot.autoconfigure.jackson.JacksonAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -41,7 +44,8 @@ class RabbitMQConfigTest {
     }
 
     @Configuration
-    @Import({RabbitMQConfig.class, RabbitMQInitializer.class})
+    @ImportAutoConfiguration(JacksonAutoConfiguration.class)
+    @Import({RabbitMQConfig.class, RabbitMQInitializer.class, TSIDJacksonConfig.class})
     static class TestConfig {
 
         @Bean

@@ -1,0 +1,8 @@
+# Complementa o application.yml principal: os testes não usam o broker nem o banco em arquivo.
+spring:
+  datasource:
+    url: jdbc:h2:mem:temperature-monitoring-test;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+  rabbitmq:
+    listener:
+      simple:
+        auto-startup: false

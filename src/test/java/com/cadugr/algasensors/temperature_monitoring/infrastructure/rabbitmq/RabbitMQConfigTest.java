@@ -27,20 +27,31 @@ import static org.mockito.Mockito.when;
 @SpringJUnitConfig
 class RabbitMQConfigTest {
 
-    private static final String QUEUE = "temperature-monitoring.process-temperature.v1.q";
+    private static final String QUEUE_PROCESS_TEMPERATURE = "temperature-monitoring.process-temperature.v1.q";
+    private static final String QUEUE_ALERTING = "temperature-monitoring.alerting.v1.q";
     private static final String EXCHANGE = "temperature-processing.temperature-received.v1.e";
 
     @Autowired
     private Channel channel;
 
     @Test
-    void shouldDeclareDurableQueueOnStartup() throws Exception {
-        verify(channel).queueDeclare(QUEUE, true, false, false, Map.of());
+    void shouldDeclareDurableQueueProcessingTemperatureOnStartup() throws Exception {
+        verify(channel).queueDeclare(QUEUE_PROCESS_TEMPERATURE, true, false, false, Map.of());
     }
 
     @Test
-    void shouldBindQueueToTemperatureReceivedExchangeOnStartup() throws Exception {
-        verify(channel).queueBind(QUEUE, EXCHANGE, "", Map.of());
+    void shouldBindQueueProcessingTemperatureToTemperatureReceivedExchangeOnStartup() throws Exception {
+        verify(channel).queueBind(QUEUE_PROCESS_TEMPERATURE, EXCHANGE, "", Map.of());
+    }
+
+    @Test
+    void shouldDeclareDurableQueueAlertingOnStartup() throws Exception {
+        verify(channel).queueDeclare(QUEUE_ALERTING, true, false, false, Map.of());
+    }
+
+    @Test
+    void shouldBindQueueAlertingToTemperatureReceivedExchangeOnStartup() throws Exception {
+        verify(channel).queueBind(QUEUE_ALERTING, EXCHANGE, "", Map.of());
     }
 
     @Configuration

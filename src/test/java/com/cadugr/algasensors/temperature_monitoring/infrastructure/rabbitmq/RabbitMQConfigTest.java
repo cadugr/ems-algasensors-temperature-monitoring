@@ -28,6 +28,7 @@ import static org.mockito.Mockito.when;
 class RabbitMQConfigTest {
 
     private static final String QUEUE_PROCESS_TEMPERATURE = "temperature-monitoring.process-temperature.v1.q";
+    private static final String DEAD_LETTER_QUEUE_PROCESS_TEMPERATURE = "temperature-monitoring.process-temperature.v1.dlq";
     private static final String QUEUE_ALERTING = "temperature-monitoring.alerting.v1.q";
     private static final String EXCHANGE = "temperature-processing.temperature-received.v1.e";
 
@@ -35,8 +36,16 @@ class RabbitMQConfigTest {
     private Channel channel;
 
     @Test
-    void shouldDeclareDurableQueueProcessingTemperatureOnStartup() throws Exception {
-        verify(channel).queueDeclare(QUEUE_PROCESS_TEMPERATURE, true, false, false, Map.of());
+    void shouldDeclareDurableQueueProcessingTemperatureWithDeadLetterOnStartup() throws Exception {
+        verify(channel).queueDeclare(QUEUE_PROCESS_TEMPERATURE, true, false, false, Map.of(
+                "x-dead-letter-exchange", "",
+                "x-dead-letter-routing-key", DEAD_LETTER_QUEUE_PROCESS_TEMPERATURE
+        ));
+    }
+
+    @Test
+    void shouldDeclareDurableDeadLetterQueueProcessingTemperatureOnStartup() throws Exception {
+        verify(channel).queueDeclare(DEAD_LETTER_QUEUE_PROCESS_TEMPERATURE, true, false, false, Map.of());
     }
 
     @Test

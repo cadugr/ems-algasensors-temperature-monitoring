@@ -1,6 +1,7 @@
 package com.cadugr.algasensors.temperature_monitoring.infrastructure.rabbitmq;
 
 import com.cadugr.algasensors.temperature_monitoring.api.model.TemperatureLogData;
+import com.cadugr.algasensors.temperature_monitoring.domain.service.SensorAlertService;
 import com.cadugr.algasensors.temperature_monitoring.domain.service.TemperatureMonitoringService;
 import com.rabbitmq.client.Channel;
 import io.hypersistence.tsid.TSID;
@@ -15,7 +16,6 @@ import org.springframework.amqp.rabbit.listener.api.ChannelAwareMessageListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
@@ -41,8 +41,8 @@ class RabbitMQListenerTest {
     @MockitoBean
     private TemperatureMonitoringService temperatureMonitoringService;
 
-    @MockitoSpyBean
-    private RabbitMQListener rabbitMQListener;
+    @MockitoBean
+    private SensorAlertService sensorAlertService;
 
     @Test
     void shouldProcessTemperatureMessageFromQueue() throws Exception {
@@ -51,6 +51,7 @@ class RabbitMQListenerTest {
         ArgumentCaptor<TemperatureLogData> data = ArgumentCaptor.forClass(TemperatureLogData.class);
         verify(temperatureMonitoringService).processTemperatureReading(data.capture());
         assertTemperatureLog(data.getValue());
+        verifyNoInteractions(sensorAlertService);
     }
 
     @Test
@@ -58,7 +59,7 @@ class RabbitMQListenerTest {
         deliver(QUEUE_ALERTING, temperatureMessage());
 
         ArgumentCaptor<TemperatureLogData> data = ArgumentCaptor.forClass(TemperatureLogData.class);
-        verify(rabbitMQListener).handleAlerting(data.capture());
+        verify(sensorAlertService).handleAlert(data.capture());
         assertTemperatureLog(data.getValue());
         verifyNoInteractions(temperatureMonitoringService);
     }

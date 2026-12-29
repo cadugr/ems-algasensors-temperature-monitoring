@@ -136,7 +136,7 @@ O comando compila, roda os testes e gera o `.jar` em `build/libs`. No Windows, u
 **1. Inicie o RabbitMQ.** O [`docker-compose.yml`](https://github.com/cadugr/algasensors-platform/blob/main/docker-compose.yml) fica no repositório principal. Na raiz dele, execute:
 
 ```bash
-docker compose up -d
+docker compose up -d algasensors-rabbitmq
 ```
 
 **2. Em um RabbitMQ novo, inicie primeiro o [Temperature Processing](https://github.com/cadugr/ems-algasensors-temperature-processing).** É ele que cria a exchange, e sem ela este serviço não inicia. Depois disso, a ordem só volta a importar se o container for removido, por exemplo com `docker compose down`.
@@ -169,7 +169,7 @@ SERVER_PORT=9092 ./gradlew bootRun
 
 | Mensagem no log | Causa | Solução |
 |---|---|---|
-| `Connection refused` | O RabbitMQ não está rodando | Execute `docker compose up -d` |
+| `Connection refused` | O RabbitMQ não está rodando | Execute `docker compose up -d algasensors-rabbitmq` |
 | `NOT_FOUND - no exchange` | A exchange ainda não existe | Inicie antes o Temperature Processing |
 | `PRECONDITION_FAILED` | A fila de processamento foi criada por uma versão antiga, sem a fila de erros | Apague a fila pelo painel do RabbitMQ (as mensagens dela serão perdidas) e inicie de novo |
 
